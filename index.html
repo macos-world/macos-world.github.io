@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>macOSWorld</title>
+    <style>
+        /* Keep only variables for colors, typography (font-family) and spacing */
+        :root {
+            /* Colors */
+            --color-primary-text: #262626;
+            --color-body-text: #0D0D0D;
+            --color-secondary-text: #7F7F7F;
+            --color-footer-text: #F2F2F2;
+            --color-button-bg: #0D0D0D;
+            --color-button-text: #FFFFFF;
+            --color-code-bg: #D9D9D9;
+            --color-footer-bg: #404040;
+            --color-link-hover: #4A90E2;
+
+            /* Typography (font-family) */
+            --font-title: 'SF-Pro-Display-Bold', Arial, sans-serif;
+            --font-subtitle: 'SF-Pro-Display-Regular', Arial, sans-serif;
+            --font-body: 'SF-Pro-Display-Light', Arial, sans-serif;
+            --font-body-highlight: 'SF-Pro-Display-Medium', Arial, sans-serif;
+            --font-button: 'SF-Pro-Rounded-Regular', Arial, sans-serif;
+            --font-code: 'SFMono-Regular', 'Courier New', monospace;
+
+            /* Spacing */
+            --spacing-small: 8px;
+            --spacing-medium: 16px;
+            --spacing-large: 24px;
+            --spacing-xl: 32px;
+            --spacing-xxl: 48px;
+            --margin-safe: 50px;
+            --spacing-xxxl: 64px;
+            --spacing-xxxxl: 96px;
+            --spacing-xxxxxl: 120px;
+
+            /* Line heights */
+            --line-height-normal: 1.15;
+            --line-height-code-between: 1.15;
+        }
+
+        /* Font Face Declarations (keep the same file names but avoid using generic family names)
+           Note: if you are using system fonts you don't need @font-face. These are examples. */
+        @font-face {
+            font-family: 'SF-Pro-Display-Bold';
+            src: url('fonts/SF-Pro-Display-Bold.otf') format('opentype');
+        }
+
+        @font-face {
+            font-family: 'SF-Pro-Display-Medium';
+            src: url('fonts/SF-Pro-Display-Medium.otf') format('opentype');
+        }
+
+        @font-face {
+            font-family: 'SF-Pro-Display-Light';
+            src: url('fonts/SF-Pro-Display-Light.otf') format('opentype');
+        }
+
+        @font-face {
+            font-family: 'SF-Pro-Display-Regular';
+            src: url('fonts/SF-Pro-Display-Regular.otf') format('opentype');
+        }
+
+        @font-face {
+            font-family: 'SF-Pro-Rounded-Regular';
+            src: url('fonts/SF-Pro-Rounded-Regular.otf') format('opentype');
+        }
+
+        @font-face {
+            font-family: 'SFMono-Regular';
+            src: url('fonts/SFMono-Regular.otf') format('opentype');
+        }
+
+        /* Reset + base */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { height: 100%; }
+
+        /* Make footer stick to bottom when content is short by using a column flex layout */
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh; /* ensure it fills viewport */
+
+            /* Safe margins on both sides at all viewport widths */
+            padding-left: var(--margin-safe);
+            padding-right: var(--margin-safe);
+
+            font-family: var(--font-body);
+            font-size: 14px; /* base size written directly as requested */
+            color: var(--color-body-text);
+            line-height: var(--line-height-normal);
+            background-color: #FFFFFF;
+
+            letter-spacing: 0.02em;
+        }
+
+        /* Main centered container; content area limited and centered within body padding */
+        .container {
+            max-width: 1200px; /* explicit value */
+            width: 100%;
+            margin: 0 auto;
+            padding-top: var(--spacing-large);
+            /* allow main content to grow and push footer down */
+            flex: 1 0 auto;
+        }
+
+        /* HEADER */
+        .header-group { text-align: center; margin-bottom: var(--spacing-xxl); }
+
+        .main-title {
+            font-family: var(--font-title);
+            font-size: 32px; /* explicit */
+            color: var(--color-primary-text);
+            max-width: 960px;
+            margin: var(--spacing-xxxl) auto var(--spacing-medium) auto;
+            line-height: var(--line-height-normal);
+
+            letter-spacing: normal;
+        }
+
+        .subtitle1 {
+            font-family: var(--font-subtitle);
+            font-size: 16px; /* explicit */
+            color: var(--color-body-text);
+            max-width: 768px;
+            margin: var(--spacing-small) auto var(--spacing-small) auto; /* center the box while text remains left-aligned when needed */
+            line-height: var(--line-height-normal);
+            letter-spacing: 0.01em;
+        }
+
+        .subtitle2 {
+            font-family: var(--font-subtitle);
+            font-size: 14px; /* explicit */
+            color: var(--color-secondary-text);
+            max-width: 768px;
+            margin: var(--spacing-small) auto var(--spacing-large) auto;
+            line-height: var(--line-height-normal);
+            letter-spacing: 0.01em;
+        }
+
+        .button-group {
+            max-width: 768px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: var(--spacing-medium);
+            letter-spacing: 0.04em;
+        }
+
+        .btn {
+            background-color: var(--color-button-bg);
+            color: var(--color-button-text);
+            font-family: var(--font-button);
+            font-size: 14px; /* explicit */
+            text-decoration: none;
+            padding: 4px 16px; /* explicit */
+            border-radius: 20px;
+            transition: opacity 0.2s ease;
+            display: inline-block;
+            letter-spacing: normal;
+        }
+
+        .btn:hover { opacity: 0.8; }
+
+        /* MAIN CONTENT: center the "box" that holds paragraphs/code/figures while keeping text left-aligned inside the box */
+        .content-group { margin-bottom: var(--spacing-xxl); }
+
+        .content-title {
+            font-family: var(--font-title);
+            font-size: 20px; /* explicit value: matches your "Abstract, 20, #0D0D0D" */
+            color: var(--color-primary-text);
+            max-width: 540px; /* explicit */
+            margin: var(--spacing-xxxl) auto var(--spacing-large) auto; /* this centers the title box */
+            line-height: var(--line-height-normal);
+            text-align: center; /* 1) Make the "Abstract..." title center-aligned */
+            letter-spacing: normal;
+        }
+
+        /* body-text: the box is centered (margin: 0 auto) but text inside is left aligned */
+        .body-text {
+            font-family: var(--font-body);
+            font-size: 14px; /* explicit */
+            color: var(--color-body-text);
+            max-width: 768px; /* explicit */
+            margin: var(--spacing-small) auto var(--spacing-small) auto; /* 2) center the auxiliary box holding the body text */
+            line-height: var(--line-height-normal);
+            text-align: left; /* keep paragraphs left-aligned inside the centered box */
+        }
+
+        .body-text-highlight {
+            font-family: var(--font-body-highlight);
+            font-size: 18px; /* explicit */
+            color: var(--color-body-text);
+            max-width: 512px; /* explicit */
+            margin: var(--spacing-small) auto var(--spacing-small) auto; /* 2) center the auxiliary box holding the body text */
+            line-height: var(--line-height-normal);
+            text-align: left; /* keep paragraphs left-aligned inside the centered box */
+        }
+
+        .code-block {
+            background-color: var(--color-code-bg);
+            max-width: 768px; /* explicit */
+            margin: var(--spacing-large) auto var(--spacing-large) auto; /* center the code box */
+            padding: 16px; /* explicit */
+            border-radius: 4px;
+        }
+
+        .code-block code {
+            font-family: var(--font-code);
+            font-size: 12px; /* explicit */
+            color: var(--color-body-text);
+            line-height: var(--line-height-code-between);
+            white-space: pre-wrap;
+            word-break: break-all;
+            display: block;
+            letter-spacing: -0.02em;
+        }
+
+        /* Figure box centered as a block (the placeholder inside remains centered) */
+        .figure {
+            max-width: 960px; /* explicit */
+            width: 100%;
+            margin: var(--spacing-xxxl) auto var(--spacing-xxxl) auto;
+        }
+
+        .figure img { width: 100%; height: auto; display: block; }
+
+        .figure-placeholder {
+            background-color: #555555;
+            color: #CCCCCC;
+            padding: var(--spacing-xxl);
+            text-align: center;
+            border-radius: 4px;
+        }
+
+        /* FOOTER: keep full-width background while footer content respects the safe margin and is centered */
+        .footer-group {
+            background-color: var(--color-footer-bg);
+
+            /* full-bleed background technique while keeping inner padding equal to the safe margin */
+            width: 100vw;
+            margin-left: calc(50% - 50vw);
+            margin-top: 0;
+            padding: 24px var(--margin-safe);
+            flex-shrink: 0; /* do not shrink footer */
+        }
+
+        .footer-content {
+            max-width: 1200px; /* explicit */
+            margin: var(--spacing-medium) auto;
+        }
+
+        .footer-text {
+            font-family: var(--font-body);
+            font-size: 10px; /* explicit */
+            color: var(--color-footer-text);
+            line-height: var(--line-height-normal);
+            text-align: left;
+            margin-bottom: var(--spacing-medium);
+        }
+
+        /* Links */
+        a { color: inherit; text-decoration: underline; transition: color 0.2s ease; }
+        a:hover { color: var(--color-link-hover); }
+        .btn a { color: inherit; text-decoration: none; }
+
+        /* Responsive tweaks: reduce safe margin and font sizes on small viewports. (Retain explicit values inside rules.) */
+        @media (max-width: 768px) {
+            :root { --margin-safe: 16px; }
+            .main-title { font-size: 28px; }
+        }
+
+        @media (max-width: 480px) {
+            :root { --margin-safe: 12px; }
+            .main-title { font-size: 24px; }
+            .subtitle1 { font-size: 13px; }
+        }
+
+        /* Number displays */
+        .stats-container {
+            display: flex;
+            flex-wrap: wrap;
+            margin: var(--spacing-xxxl) auto var(--spacing-xxxl) auto;
+            gap: 1rem;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            width: 150px; /* Fixed width for consistent sizing */
+            min-width: 150px;
+        }
+
+        .stat-number {
+            font-family: var(--font-title);
+            font-size: 3rem;
+            color: #333;
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-family: var(--font-body);
+            font-size: 0.9rem;
+            color: #666;
+            line-height: 1.3;
+            word-wrap: break-word;
+            hyphens: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+
+
+        <!-- Group 1: Header Section -->
+        <div class="header-group">
+            <h1 class="main-title">macOSWorld: A Multilingual Interactive Benchmark for GUI Agents</h1>
+            <p class="subtitle1"><a href="https://scholar.google.com/citations?user=eBvav_0AAAAJ&hl=en">Pei Yang</a><sup>&#42;</sup>, <a href="https://scholar.google.com/citations?user=GMrjppAAAAAJ&hl=en">Hai Ci</a><sup>&#42;</sup>, and <a href="https://sites.google.com/view/showlab">Mike Zheng Shou</a><sup>&#x2709</sup></p>
+            <p class="subtitle2"><a href="https://sites.google.com/view/showlab/home?authuser=0">Show Lab</a>, National University of Singapore</p>
+
+            <div class="button-group">
+                <a href="https://arxiv.org/abs/2506.04135" class="btn">Paper</a>
+                <a href="https://github.com/showlab/macosworld" class="btn">Github (AWS)</a>
+                <a href="https://github.com/yangpei-comp/macosworld_vmware" class="btn">Github (VMware)</a>
+                <a href="data_viewer.html" class="btn">View Data</a>
+            </div>
+        </div>
+
+
+
+        <!-- Group 3: Figure (can be placed anywhere) -->
+        <div class="figure">
+            <img src="images/teaser.png" alt="Teaser image">
+        </div>
+
+
+        <div style="height: var(--spacing-large);"></div>
+
+
+        <!-- Group 2: Main Content -->
+        <!-- <div class="content-group">
+            <h2 class="content-title">Abstract</h2>
+
+            <p class="body-text">
+                Graphical User Interface (GUI) agents show promising capabilities for automating computer-use tasks and facilitating accessibility, but existing interactive benchmarks are mostly English-only, covering web-use or Windows, Linux, and Android environments, but not macOS. macOS is a major OS with distinctive GUI patterns and exclusive applications. To bridge the gaps, we present macOSWorld, the first comprehensive benchmark for evaluating GUI agents on macOS. macOSWorld features 202 multilingual interactive tasks across 30 applications (28 macOS-exclusive), with task instructions and OS interfaces offered in 5 languages (English, Chinese, Arabic, Japanese, and Russian). As GUI agents are shown to be vulnerable to deception attacks, macOSWorld also includes a dedicated safety benchmarking subset. Our evaluation on six GUI agents reveals a dramatic gap: proprietary computer-use agents lead at above 30% success rate, while open-source lightweight research models lag at below 5%, highlighting the need for macOS domain adaptation. Multilingual benchmarks also expose common weaknesses, especially in Arabic, with a 28.8% average degradation compared to English. Results from safety benchmarking also highlight that deception attacks are more general and demand immediate attention.
+            </p>
+        </div> -->
+
+        <p class="body-text-highlight">
+            macOSWorld is an interactive benchmark dedicated for testing the performance of GUI agents, featuring the design of an interactive macOS environment, multilingual benchmarking, and a subset dedicated for safety evaluation.
+        </p>
+
+
+        <div style="height: var(--spacing-large);"></div>
+
+
+        <!-- Number displays -->
+        <div class="stats-container">
+            <div class="stat-item">
+                <div class="stat-number">202</div>
+                <div class="stat-label">Tasks</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">5</div>
+                <div class="stat-label">Languages</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">28</div>
+                <div class="stat-label">macOS-Exclusive Apps</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">29</div>
+                <div class="stat-label">Safety-Subset Tasks</div>
+            </div>
+        </div>
+
+
+        <div style="height: var(--spacing-large);"></div>
+
+
+        <p class="body-text-highlight">
+            macOSWorld tasks span across 7 categories, involving both planning-oriented tasks and actioning-oriented tasks.
+        </p>
+
+
+        <div style="height: var(--spacing-large);"></div>
+
+
+        <div class="figure">
+            <img src="images/statistics_webview.jpg" alt="Statistics of macOSWorld tasks">
+        </div>
+
+
+        <div style="height: var(--spacing-large);"></div>
+
+
+        <p class="body-text-highlight">
+            Each macOSWorld task contains multi-language task instructions, environment preparation configurations for OS state recovery, and evaluation scripts for rewarding.
+        </p>
+
+
+        <div style="height: var(--spacing-large);"></div>
+
+
+        <div class="figure">
+            <img src="images/task_example.jpg" alt="An example of a macOSWorld task">
+        </div>
+
+
+        <div style="height: var(--spacing-large);"></div>
+
+
+        <p class="body-text-highlight">
+            A testbench python script coordinates the evaluation process, letting the GUI agent interact with an AWS-hosted macOS environment via VNC and SSH.
+        </p>
+
+
+        <div style="height: var(--spacing-large);"></div>
+
+
+        <div class="figure">
+            <img src="images/methodology_webview.jpg" alt="Architecture of the macOSWorld benchmarking system">
+        </div>
+
+
+        <div style="height: var(--spacing-medium);"></div>
+
+
+        <p class="body-text-highlight">
+            On macOSWorld, proprietary Computer-Use Agents lead the performance, with overall success rates reaching 40%. Agents tend to have better performance on Roman alphabetic languages. However, agents with higher general performance also tends to be more vulnerable to context deception attacks.
+        </p>
+
+
+        <div style="height: var(--spacing-medium);"></div>
+
+
+        <div class="figure">
+            <img src="images/results.png" alt="Main benchmark performance">
+        </div>
+
+
+        <div class="content-group">
+            <h2 class="content-title">Acknowledgement</h2>
+
+            <p class="body-text">
+                macOSWorld was created with the valuable discussions and feedback from Kevin Qinghong Lin, Zhiqiang Chen, Noorbakht Khan, Brandon Ng, Mingyu Ouyang, Siyuan Hu, Xiangwu Guo, Henry Hengyuan Zhao, Difei Gao, Christopher Rawles, and Kun Shao.
+            </p>
+        </div>
+
+
+        <div class="content-group">
+            <div class="code-block">
+                <code>@article{macosworld,
+    title={macOSWorld: A Multilingual Interactive Benchmark for GUI Agents}, 
+    author={Pei Yang and Hai Ci and Mike Zheng Shou},
+    year={2025},
+    eprint={2506.04135},
+    archivePrefix={arXiv},
+    primaryClass={cs.AI},
+    url={https://arxiv.org/abs/2506.04135}, 
+}</code>
+            </div>
+        </div>
+
+
+
+    </div>
+
+    
+
+    <!-- Group 4: Footer -->
+    <div class="footer-group">
+        <div class="footer-content">
+            <p class="footer-text">© 2025 Show Lab. &nbsp; Inspired by <a href="https://nerfies.github.io/">Nerfies</a>.</p>
+            <p class="footer-text">Licenced under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en">CC BY-NC-SA 4.0</a>. &nbsp; Fonts are excluded. &nbsp; If reusing this template, please keep this <a href="https://macos-world.github.io">link</a> in the footer.</p>
+        </div>
+    </div>
+</body>
+</html>

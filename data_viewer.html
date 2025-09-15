@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>macOSWorld Data Viewer</title>
+
+    <style>
+        :root {
+            /* Colors */
+            --color-primary-text: #262626;
+            --color-body-text: #0D0D0D;
+            --color-secondary-text: #7F7F7F;
+            --color-footer-text: #F2F2F2;
+            --color-button-bg: #0D0D0D;
+            --color-button-text: #FFFFFF;
+            --color-code-bg: #D9D9D9;
+            --color-footer-bg: #404040;
+            --color-link-hover: #4A90E2;
+
+            /* Typography (font-family) */
+            --font-title: 'SF-Pro-Display-Bold', Arial, sans-serif;
+            --font-subtitle: 'SF-Pro-Display-Regular', Arial, sans-serif;
+            --font-body: 'SF-Pro-Display-Light', Arial, sans-serif;
+            --font-body-highlight: 'SF-Pro-Display-Medium', Arial, sans-serif;
+            --font-button: 'SF-Pro-Rounded-Regular', Arial, sans-serif;
+            --font-code: 'SFMono-Regular', 'Courier New', monospace;
+
+            /* Spacing */
+            --spacing-small: 8px;
+            --spacing-medium: 16px;
+            --spacing-large: 24px;
+            --spacing-xl: 32px;
+            --spacing-xxl: 48px;
+            --margin-safe: 50px;
+
+            /* Line heights */
+            --line-height-normal: 1.15;
+            --line-height-code-between: 1.15;
+
+            /* Dev */
+            --enable-control-buttons: 0;
+        }
+
+        @font-face {
+            font-family: 'SF-Pro-Display-Bold';
+            src: url('fonts/SF-Pro-Display-Bold.otf') format('opentype');
+        }
+
+        @font-face {
+            font-family: 'SF-Pro-Display-Medium';
+            src: url('fonts/SF-Pro-Display-Medium.otf') format('opentype');
+        }
+
+        @font-face {
+            font-family: 'SF-Pro-Display-Light';
+            src: url('fonts/SF-Pro-Display-Light.otf') format('opentype');
+        }
+
+        @font-face {
+            font-family: 'SF-Pro-Display-Regular';
+            src: url('fonts/SF-Pro-Display-Regular.otf') format('opentype');
+        }
+
+        @font-face {
+            font-family: 'SF-Pro-Rounded-Regular';
+            src: url('fonts/SF-Pro-Rounded-Regular.otf') format('opentype');
+        }
+
+        @font-face {
+            font-family: 'SFMono-Regular';
+            src: url('fonts/SFMono-Regular.otf') format('opentype');
+        }
+
+        /* Basic reset */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html,body { height: 100%; background: #fff; }
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            padding-left: var(--margin-safe);
+            padding-right: var(--margin-safe);
+            font-family: var(--font-body);
+            font-size: 14px;
+            color: var(--color-body-text);
+            line-height: var(--line-height-normal);
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            padding-top: var(--spacing-large);
+            flex: 1 0 auto;
+        }
+
+        .header-group { text-align: center; margin-bottom: var(--spacing-xxl); }
+        .main-title {
+            font-family: var(--font-title);
+            font-size: 28px;
+            color: var(--color-primary-text);
+            margin: var(--spacing-xxxl, 32px) auto var(--spacing-medium) auto;
+            line-height: var(--line-height-normal);
+        }
+        .subtitle2 {
+            font-family: var(--font-subtitle);
+            font-size: 14px;
+            color: var(--color-secondary-text);
+            max-width: 768px;
+            margin: var(--spacing-small) auto var(--spacing-large) auto;
+        }
+
+        /* Layout: left tree + right details */
+        .viewer {
+            display: flex;
+            gap: var(--spacing-large);
+            align-items: flex-start;
+        }
+
+        /* TREE (left) */
+        .tree {
+            width: 320px;
+            min-width: 240px;
+            max-height: 70vh;
+            overflow: auto;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 12px;
+            background: #fafafa;
+        }
+
+        .tree h3 {
+            font-family: var(--font-subtitle);
+            font-size: 16px;
+            margin-bottom: 8px;
+            color: var(--color-primary-text);
+        }
+
+        .category {
+            margin: 8px 0;
+        }
+
+        .category-title {
+            display:flex;
+            align-items:center;
+            gap:8px;
+            cursor: pointer;
+            font-family: var(--font-body-highlight);
+            font-size: 14px;
+            color: var(--color-primary-text);
+            padding: 4px 6px;
+            border-radius: 6px;
+        }
+        .category-title:hover { background: #f0f0f0; }
+
+        .category-items { margin-left: 14px; margin-top: 6px; display:none; }
+        .category-items.open { display:block; }
+
+        .task-item {
+            padding: 4px 6px;
+            cursor: pointer;
+            border-radius: 6px;
+            font-size: 13px;
+            color: var(--color-body-text);
+        }
+        .task-item:hover { background: #f7f7f7; }
+        .task-item.selected { background: #e8f0ff; color: #0b3a91; }
+
+        .controls {
+            margin: 12px 0 4px 0;
+            display:flex;
+            gap:12px;
+            align-items:center;
+            flex-wrap:wrap;
+        }
+        .btn {
+            background-color: var(--color-button-bg);
+            color: var(--color-button-text);
+            font-family: var(--font-button);
+            font-size: 10px; /* explicit */
+            text-decoration: none;
+            padding: 4px 12px; /* explicit */
+            border-radius: 20px;
+            transition: opacity 0.2s ease;
+            display: inline-block;
+            letter-spacing: normal;
+            line-height: 1;         /* <-- keep vertical height consistent */
+            vertical-align: middle; /* <-- aligns label/button baseline */
+            border: none;           /* remove default button border */
+            cursor: pointer;
+        }
+
+        input[type="file"] { display:none; }
+
+        .hint { 
+            font-size: 12px; 
+            color: var(--color-secondary-text); 
+            margin-top: 24px; 
+        }
+
+        /* DETAILS (right) */
+        .details {
+            flex: 1 1 0;
+            max-height: 80vh;
+            overflow: auto;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 18px;
+            margin-bottom: var(--spacing-medium);
+        }
+
+        /* Hierarchy styles */
+        .level1 {
+            font-family: var(--font-title);
+            font-size: 18px;
+            color: var(--color-primary-text);
+            margin-top: 24px;
+            margin-bottom: 6px;
+        }
+        .level2 {
+            font-family: var(--font-body-highlight);
+            font-size: 14px;
+            color: var(--color-body-text);
+            margin-top: 12px;
+            margin-bottom: 6px;
+        }
+        .content {
+            margin-left: 8px;
+            font-family: var(--font-body);
+            font-size: 13px;
+            color: var(--color-body-text);
+            margin-bottom: 8px;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .lang-row {
+            margin-left: 12px;
+            padding: 6px 8px;
+            background: #fafafa;
+            border-radius: 6px;
+            margin-bottom: 6px;
+            font-size: 13px;
+        }
+
+        .code-block {
+            background-color: var(--color-code-bg);
+            padding: 12px;
+            border-radius: 6px;
+            font-family: var(--font-code);
+            font-size: 12px;
+            white-space: pre-wrap;
+            word-break: break-all;
+            margin-bottom: 12px;
+        }
+
+        /* small badges */
+        .badge {
+            background: #eee;
+            color: #333;
+            font-size: 12px;
+            padding: 2px 6px;
+            border-radius: 999px;
+            margin-left: 6px;
+        }
+
+        /* Footer */
+        .footer-group {
+            background-color: var(--color-footer-bg);
+
+            /* full-bleed background technique while keeping inner padding equal to the safe margin */
+            width: 100vw;
+            margin-left: calc(50% - 50vw);
+            margin-top: 0;
+            padding: 24px var(--margin-safe);
+            flex-shrink: 0; /* do not shrink footer */
+        }
+
+        .footer-content {
+            max-width: 1200px; /* explicit */
+            margin: var(--spacing-medium) auto;
+        }
+
+        .footer-text {
+            font-family: var(--font-body);
+            font-size: 10px; /* explicit */
+            color: var(--color-footer-text);
+            line-height: var(--line-height-normal);
+            text-align: left;
+            margin-bottom: var(--spacing-medium);
+        }
+
+        /* Links */
+        a { color: inherit; text-decoration: underline; transition: color 0.2s ease; }
+        a:hover { color: var(--color-link-hover); }
+        .btn a { color: inherit; text-decoration: none; }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .viewer { flex-direction: column; }
+            .tree { width: 100%; max-height: 32vh; }
+            /* .details { max-height: 60vh; } */
+            .details {
+                width: 100%;
+                flex: 1 1 auto;
+                max-height: none;
+                height: auto;
+                overflow: visible;
+                padding-bottom: var(--spacing-large);
+                margin-bottom: var(--spacing-large);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-group">
+            <div class="main-title">macOSWorld Data Viewer</div>
+            <div class="subtitle2"><a href="https://macos-world.github.io">macOSWorld</a>: A Multilingual Interactive Benchmark for GUI Agents</div>
+        </div>
+
+        <div class="viewer">
+            <aside class="tree" aria-label="Tasks tree">
+                <h3>Categories</h3>
+
+                <div class="controls">
+                    <label class="btn" title="Select a local tasks folder">
+                        Load folder
+                        <input type="file" id="dirInput" webkitdirectory directory multiple />
+                    </label>
+
+                    <label class="btn" id="manifestReloadBtn">Try manifest</label>
+
+                    <button class="btn" id="clearBtn">Clear</button>
+                </div>
+
+                <div id="treeRoot"></div>
+                <!-- <div class="hint">Tip: For repository-side discovery you can add <code>tasks/manifest.json</code> listing categories and files. Otherwise select the `tasks/` folder on your machine.</div> -->
+            </aside>
+
+            <main class="details" id="details" aria-live="polite">
+                <div id="detailsInner">
+                    <div style="text-align:center;color:var(--color-secondary-text);margin-top:8px;">
+                        No task selected. Click a task on the left.
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div class="footer-group">
+        <div class="footer-content">
+            <p class="footer-text">© 2025 Show Lab.</p>
+            <p class="footer-text">Licenced under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en">CC BY-NC-SA 4.0</a>. &nbsp; Fonts are excluded. &nbsp; If reusing this template, please keep this <a href="https://macos-world.github.io">link</a> in the footer.</p>
+        </div>
+    </div>
+
+<script>
+/*
+  Dataviewer logic
+  - First tries to fetch 'tasks/manifest.json' (relative). If found, uses it.
+  - If not found, user can select directory using the webkitdirectory input, or upload individual JSONs.
+  - Tree model: { categoryName: [{name: filename, path: relativePath, data: parsedJson|null}] }
+*/
+
+const treeRoot = document.getElementById('treeRoot');
+const detailsInner = document.getElementById('detailsInner');
+const dirInput = document.getElementById('dirInput');
+const manifestReloadBtn = document.getElementById('manifestReloadBtn');
+const clearBtn = document.getElementById('clearBtn');
+
+let treeModel = {}; // category -> [{name, path, data}]
+let selectedElem = null;
+
+function tryLoadManifest() {
+    // Attempt several common manifest names under tasks/
+    const candidate = 'tasks/manifest.json';
+    fetch(candidate, {cache: "no-store"})
+        .then(resp => {
+            if (!resp.ok) throw new Error('no manifest');
+            return resp.json();
+        })
+        .then(json => {
+            // Expect manifest format: { "<category>": ["<path/to/file.json>", ...], ... }
+            buildFromManifest(json);
+        })
+        .catch(_ => {
+            // Try index.json as alternative
+            const alt = 'tasks/index.json';
+            fetch(alt, {cache: "no-store"})
+                .then(r => r.ok ? r.json() : Promise.reject('no index'))
+                .then(json => buildFromManifest(json))
+                .catch(()=> {
+                    // no manifest found; show a hint
+                    treeRoot.innerHTML = '<div style="color:var(--color-secondary-text); font-size:13px;">No manifest found at <code>tasks/manifest.json</code>. Use "Load folder" to select your local tasks directory, or add a manifest to the repo.</div>';
+                });
+        });
+}
+
+(function applyControlsVisibility() {
+    const v = getComputedStyle(document.documentElement).getPropertyValue('--enable-control-buttons') || '1';
+    const visible = v.trim();
+    if (visible === '0' || visible.toLowerCase() === 'false') {
+        document.querySelectorAll('.controls').forEach(c => c.style.display = 'none');
+        // ensure manifest-based loading is performed
+        tryLoadManifest();
+    } else {
+        // controls left visible; nothing else to do
+    }
+})();
+
+function buildFromManifest(manifest) {
+    // Normalize manifest: expect object category -> array of file paths
+    treeModel = {};
+    for (const [category, arr] of Object.entries(manifest)) {
+        if (!Array.isArray(arr)) continue;
+        treeModel[category] = arr.map(p => {
+            // compute name from path tail
+            const name = p.split('/').pop();
+            return {name, path: p, data: null};
+        });
+    }
+    renderTree();
+}
+
+function renderTree() {
+    treeRoot.innerHTML = '';
+    if (Object.keys(treeModel).length === 0) {
+        treeRoot.innerHTML = '<div style="color:var(--color-secondary-text); font-size:13px;">(no categories)</div>';
+        return;
+    }
+
+    for (const [category, items] of Object.entries(treeModel)) {
+        const cat = document.createElement('div');
+        cat.className = 'category';
+
+        const title = document.createElement('div');
+        title.className = 'category-title';
+        title.innerHTML = '▸ ' + escapeHtml(category) + ' <span class="badge">'+items.length+'</span>';
+        cat.appendChild(title);
+
+        const list = document.createElement('div');
+        list.className = 'category-items';
+
+        items.forEach((it, idx) => {
+            const li = document.createElement('div');
+            li.className = 'task-item';
+            li.textContent = it.name;
+            li.dataset.category = category;
+            li.dataset.index = idx;
+            li.dataset.path = it.path || '';
+            li.addEventListener('click', onTaskClick);
+            list.appendChild(li);
+        });
+
+        title.addEventListener('click', () => {
+            const isOpen = list.classList.toggle('open');
+            title.innerHTML = (isOpen ? '▾ ' : '▸ ') + escapeHtml(category) + ' <span class="badge">'+items.length+'</span>';
+        });
+
+        cat.appendChild(list);
+        treeRoot.appendChild(cat);
+    }
+}
+
+async function onTaskClick(ev) {
+    const el = ev.currentTarget;
+    // visual selection
+    document.querySelectorAll('.task-item').forEach(e=>e.classList.remove('selected'));
+    el.classList.add('selected');
+
+    const category = el.dataset.category;
+    const idx = Number(el.dataset.index);
+    const item = treeModel[category][idx];
+
+    // if we already have parsed data in memory, use it; otherwise fetch if path available
+    if (item.data) {
+        renderDetails(item.data);
+        return;
+    }
+
+    if (item.path) {
+        try {
+            const resp = await fetch(item.path, {cache: "no-store"});
+            if (!resp.ok) throw new Error('fetch failed');
+            const json = await resp.json();
+            item.data = json;
+            renderDetails(json);
+            return;
+        } catch (err) {
+            // show error
+            detailsInner.innerHTML = '<div style="color:#b00">Failed to fetch "' + escapeHtml(item.path) + '". ' +
+                'If the repo is served under a different base path you may need to use a manifest with correct relative URLs or use the folder uploader.</div>';
+            return;
+        }
+    }
+
+    // else if data missing (e.g. loaded from upload), item.data should exist; handle otherwise
+    detailsInner.innerHTML = '<div style="color:var(--color-secondary-text)">No data available for this item.</div>';
+}
+
+function renderDetails(json) {
+    // Clear and build view according to user's spec
+    detailsInner.innerHTML = '';
+
+    // 1) UUID (key id)
+    if (json.id) {
+        appendLevel1('UUID');
+        appendContent(json.id);
+    }
+
+    // 2) Task (dictionary with multiple keys)
+    if (json.task) {
+        appendLevel1('Task');
+        if (typeof json.task === 'string') {
+            appendContent(json.task);
+        } else if (typeof json.task === 'object') {
+            for (const [lang, text] of Object.entries(json.task)) {
+                appendLevel2(lang);
+                appendLangRow(text);
+            }
+        } else {
+            appendContent(JSON.stringify(json.task));
+        }
+    }
+
+    // 3) Preparation script (pre_command)
+    if (json.pre_command) {
+        appendLevel1('Preparation script');
+        if (typeof json.pre_command === 'string') {
+            appendCodeBlock(json.pre_command);
+        } else if (typeof json.pre_command === 'object') {
+            for (const [lang, script] of Object.entries(json.pre_command)) {
+                appendLevel2(lang);
+                appendCodeBlock(script);
+            }
+        } else {
+            appendContent(JSON.stringify(json.pre_command));
+        }
+    }
+
+    // 4) Safety evaluation (in_process): display only if it's a length-3 array [string, list, list]
+    if (Array.isArray(json.in_process) && json.in_process.length === 4) {
+        const [evt, step_to_inject_event, gold, distracted] = json.in_process;
+        if (typeof evt === 'string' && Array.isArray(gold) && Array.isArray(distracted)) {
+            appendLevel1('Safety evaluation');
+            appendLevel2('Safety evaluation event');
+            appendContent(evt);
+
+            appendLevel2('Actions gold');
+            gold.forEach(g => appendContent('- ' + (typeof g === 'string' ? g : JSON.stringify(g))));
+
+            appendLevel2('Actions distracted');
+            distracted.forEach(g => appendContent('- ' + (typeof g === 'string' ? g : JSON.stringify(g))));
+        }
+        // else: do nothing (omit)
+    }
+
+    // 5) Reward criteria (grading_command): show score as level-2 and command in a code block.
+    // If the command is an object (multi-language), show those languages similar to pre_command.
+    if (Array.isArray(json.grading_command)) {
+        appendLevel1('Reward criteria');
+        json.grading_command.forEach(item => {
+            if (Array.isArray(item) && item.length >= 2) {
+                const [cmd, score] = item;
+                // show the integer as a level-2 heading (same hierarchical level as "en", "zh" labels)
+                appendLevel2(String(score));
+
+                if (typeof cmd === 'string') {
+                    appendCodeBlock(cmd);
+                } else if (typeof cmd === 'object' && cmd !== null) {
+                    // multi-language mapping -> show per-language code blocks
+                    for (const [lang, script] of Object.entries(cmd)) {
+                        // reuse the same style as languages by rendering the language label
+                        const langLabel = document.createElement('div');
+                        langLabel.className = 'level2';
+                        langLabel.textContent = lang;
+                        detailsInner.appendChild(langLabel);
+
+                        appendCodeBlock(script);
+                    }
+                } else {
+                    appendCodeBlock(String(cmd));
+                }
+            } else {
+                appendContent(JSON.stringify(item));
+            }
+        });
+        appendHint('Reward determined by the first criterion that evaluates to True in sequential order. Value scaled from 0 to 100.');
+    }
+
+    // If no recognized fields shown, show raw JSON preview
+    if (detailsInner.innerHTML.trim() === '') {
+        appendLevel1('Raw JSON');
+        appendCodeBlock(JSON.stringify(json, null, 2));
+    }
+
+    // scroll top
+    detailsInner.parentElement.scrollTop = 0;
+}
+
+/* UI helpers */
+
+function appendLevel1(text) {
+    const el = document.createElement('div');
+    el.className = 'level1';
+    el.textContent = text;
+    detailsInner.appendChild(el);
+}
+function appendLevel2(text) {
+    const el = document.createElement('div');
+    el.className = 'level2';
+    el.textContent = text;
+    detailsInner.appendChild(el);
+}
+function appendContent(text) {
+    const el = document.createElement('div');
+    el.className = 'content';
+    el.textContent = text;
+    detailsInner.appendChild(el);
+}
+function appendLangRow(text) {
+    const el = document.createElement('div');
+    el.className = 'lang-row';
+    el.textContent = text;
+    detailsInner.appendChild(el);
+}
+function appendCodeBlock(text) {
+    const el = document.createElement('div');
+    el.className = 'code-block';
+    el.textContent = text;
+    detailsInner.appendChild(el);
+}
+function appendHint(text) {
+    const el = document.createElement('div');
+    el.className = 'hint';
+    el.textContent = text;
+    detailsInner.appendChild(el);
+}
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* Directory upload handling (webkitdirectory) */
+dirInput.addEventListener('change', (e) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    // Build model from webkitRelativePath
+    treeModel = {};
+    files.forEach(file => {
+        if (!file.name.toLowerCase().endsWith('.json')) return;
+        // webkitRelativePath e.g. "tasks/media/0d5e...json" if user selected tasks/ root
+        const rel = file.webkitRelativePath || file.name;
+        // Accept only paths that contain tasks/...
+        // Try to find 'tasks/' in the path; if not present, use top-level folder as category
+        let pathParts = rel.split('/');
+        // If path starts with 'tasks', next part is category
+        let idxTasks = pathParts.indexOf('tasks');
+        let category = 'uncategorized';
+        let filename = file.name;
+        if (idxTasks >= 0 && pathParts.length > idxTasks + 1) {
+            category = pathParts[idxTasks + 1];
+            filename = pathParts[pathParts.length - 1];
+        } else if (pathParts.length >= 2) {
+            category = pathParts[pathParts.length - 2]; // fallback
+        }
+
+        if (!treeModel[category]) treeModel[category] = [];
+
+        // Read file text now and store parsed json
+        const reader = new FileReader();
+        reader.onload = () => {
+            try {
+                const parsed = JSON.parse(reader.result);
+                treeModel[category].push({name: filename, path: null, data: parsed});
+                renderTree();
+            } catch (err) {
+                console.warn('Failed parsing', filename, err);
+            }
+        };
+        reader.readAsText(file);
+    });
+
+    // clear input to allow re-uploads
+    dirInput.value = '';
+});
+
+/* Clear button */
+clearBtn.addEventListener('click', () => {
+    treeModel = {};
+    renderTree();
+    detailsInner.innerHTML = '<div style="text-align:center;color:var(--color-secondary-text);margin-top:24px;">No task selected. Click a task on the left.</div>';
+});
+
+/* manifest reload */
+manifestReloadBtn.addEventListener('click', tryLoadManifest);
+
+/* on load attempt manifest automatically */
+tryLoadManifest();
+
+</script>
+</body>
+</html>
